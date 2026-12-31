@@ -70,3 +70,8 @@ set(PORTUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(PORTUS_WITH_POSTGRES OFF CACHE STRING "" FORCE)
 set(PORTUS_BUILD_WEB ON CACHE BOOL "" FORCE)
 add_subdirectory("${bibliotheca_lib}/portus/cpp" "${CMAKE_BINARY_DIR}/_deps/portus" EXCLUDE_FROM_ALL)
+# GCC は、値の無い html() の中 (markup.hpp) で「使っていない変数」と誤って警告する。Portus のヘッダを外の部品として読む
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  get_target_property(portus_headers portus INTERFACE_INCLUDE_DIRECTORIES)
+  target_include_directories(portus SYSTEM INTERFACE ${portus_headers})
+endif()

@@ -21,9 +21,12 @@ cmake --preset verify && cmake --build --preset verify && ctest --preset verify
 | `src/access/` | Cernere の token から、だれの要求かを確かめる |
 | `src/delegation/` | GLAB から委譲された 1 回分の要求の検査と、Cernere への問い合わせ |
 | `src/ledger/` | 台帳の操作と、応答の JSON |
+| `src/qr/` | QR コードを作る |
+| `src/screens/` | 画面の HTML ([仕様](../spec/feature/screens.md))。ブラウザ側の JS と CSS はリポの直下の `web/` |
 | `src/intake/` | 機材の一覧の署名と、署名した一覧の取り込み ([仕様](../spec/feature/executive-equipment-import.md)) |
 | `src/transfer/` | 台帳の書き出しと取り込み ([仕様](../spec/feature/aws-bootstrap.md)) |
 | `src/runtime/` | 起動の設定 |
 | `src/app/` | HTTP の経路、Corpus の案内、`main()` |
 | `tests/`、`testing/` | 単体テストと、その枠 |
 | `parity/` | Node 版と並べて動かし、応答と、外に送った要求と、DB を比べる (`run.mjs` はサービス、`commands.mjs` はコマンド。`--native <bibliotheca-server>` を付けて動かす。先に `lib/vestigium` を取り出し、リポの直下で `npm ci`) |
+| `browser/` | 本物の Chrome で画面を操作する。カメラの代わりに、作った絵を流す |

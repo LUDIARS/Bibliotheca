@@ -1,6 +1,7 @@
 // Domain: service-runtime
 #include "app/api_routes.h"
 
+#include "app/member.h"
 #include "delegation/delegated_request.h"
 #include "ledger/reply.h"
 #include "support/utc_time.h"
@@ -18,34 +19,11 @@ using ledger::LedgerRouteView;
 using portus::Reply;
 using portus::RequestContext;
 
-constexpr int kUnauthorized = 401;
-constexpr int kForbidden = 403;
 constexpr int kNotFound = 404;
 constexpr int kRequestEnded = 408;
 constexpr int kPayloadTooLarge = 413;
 constexpr int kUnavailable = 503;
 constexpr std::string_view kBooksPath = "/api/items/books";
-
-Reply never_stored(Reply reply) {
-    reply.headers.emplace_back("cache-control", "private, no-store");
-    return reply;
-}
-
-Reply handle_as(const LedgerRouteView& route, const ledger::LedgerContext& context,
-                const RequestContext& request, const access::Identity& caller) {
-    if (route.is_admin_only && !caller.is_admin) return error_reply(kForbidden, "admin_required");
-    return route.handle(context, request, caller);
-}
-
-// token の持ち主が分かれば answer の応答、分からなければ 401
-template <class Answer>
-Reply for_member(const access::TokenVerifier& verifier, const RequestContext& request,
-                 const Answer& answer) {
-    const std::optional<std::string> token = access::token_of(request.headers);
-    if (!token) return error_reply(kUnauthorized, "unauthorized");
-    const std::optional<access::Identity> caller = verifier.verify(*token);
-    return caller ? answer(*caller) : error_reply(kUnauthorized, "invalid_token");
-}
 
 portus::RouteDef member_route(const ApiOptions& options, const LedgerRouteView& route) {
     const std::string path = "/api" + std::string(route.path);
@@ -73,12 +51,6 @@ portus::RouteDef unknown_book_route(const ApiOptions& options, const char* metho
 
 Reply unclassified() { return error_reply(kForbidden, "unclassified_glab_operation"); }
 
-const LedgerRouteView* find_route(std::string_view method, std::string_view path) {
-    for (const LedgerRouteView& route : ledger::ledger_routes())
-        if (route.method == method && route.path == path) return &route;
-    return nullptr;
-}
-
 // 委譲された要求を、許可を使い切ってから 1 回だけ動かす。許可が確かめられなければ、台帳に触らない
 Reply answer_delegate(const ApiOptions& options, const RequestContext& request) {
     const std::optional<delegation::OperationView> operation =
@@ -95,7 +67,7 @@ Reply answer_delegate(const ApiOptions& options, const RequestContext& request) 
     if (!caller) return error_reply(kUnavailable, "current_delegation_unconfirmed");
     if (request.client_disconnected()) return error_reply(kRequestEnded, "invalid_delegated_body");
     caller->is_admin = options.verifier.is_admin(caller->user_id);
-    const LedgerRouteView* const route = find_route(
+    const LedgerRouteView* const route = ledger::find_ledger_route(
         request.method, std::string_view(request.path).substr(delegation::kGlabPrefix.size()));
     if (route == nullptr) return never_stored(unclassified()); // 末尾に / の付いた本の口
     return never_stored(handle_as(

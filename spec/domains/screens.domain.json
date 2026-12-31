@@ -1,0 +1,15 @@
+{
+  "name": "screens",
+  "description": "Server-rendered screens of the C++ edition: page shells, HTML fragments for signed-in members, QR code images, and the small browser scripts that run the camera and send ledger operations.",
+  "presetRules": [],
+  "templateRules": [],
+  "membership": [
+    { "pathPattern": "^native/(?:src|tests)/(?:qr|screens)/(?!CMakeLists\\.txt$)[^/]+$" },
+    { "pathPattern": "^native/src/app/screen_routes\\.(?:cpp|h)$" },
+    { "pathPattern": "^native/browser/[^/]+\\.mjs$" },
+    { "pathPattern": "^web/[^/]+\\.(?:js|css)$" }
+  ],
+  "specRefs": [
+    "spec/feature/screens.md"
+  ]
+}

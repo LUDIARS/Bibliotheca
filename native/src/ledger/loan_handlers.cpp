@@ -51,6 +51,11 @@ bool is_known(const LedgerContext& context, lapilli::sqlite::Database& database,
                                              : store::find_equipment(database, key).has_value();
 }
 
+Json labelled(const LedgerContext& context, lapilli::sqlite::Database& database,
+              std::vector<store::Loan> loans) {
+    return labelled_loans_json(with_labels(context.books, database, std::move(loans)));
+}
+
 struct ReturnRequest {
     std::string token;
     std::vector<double> loan_ids;
@@ -96,8 +101,8 @@ std::optional<ReturnOutcome> return_all(lapilli::sqlite::Database& database,
 Reply list_open(const LedgerContext& context, const portus::RequestContext&,
                 const access::Identity&) {
     const store::ConnectionPool::Lease database = context.database.borrow();
-    return json_reply(Json::object(
-        {{"items", labelled_loans(context.books, *database, store::list_open_loans(*database))}}));
+    return json_reply(
+        Json::object({{"items", labelled(context, *database, store::list_open_loans(*database))}}));
 }
 
 Reply list_mine(const LedgerContext& context, const portus::RequestContext& request,
@@ -105,9 +110,8 @@ Reply list_mine(const LedgerContext& context, const portus::RequestContext& requ
     const store::ConnectionPool::Lease database = context.database.borrow();
     const bool includes_returned = request.query_first("all") == "1";
     return json_reply(Json::object(
-        {{"items",
-          labelled_loans(context.books, *database,
-                         store::list_loans_of(*database, caller.user_id, includes_returned))}}));
+        {{"items", labelled(context, *database,
+                            store::list_loans_of(*database, caller.user_id, includes_returned))}}));
 }
 
 Reply create_loan(const LedgerContext& context, const portus::RequestContext& request,
@@ -185,7 +189,7 @@ Reply look_up_return(const LedgerContext& context, const portus::RequestContext&
                                     {"displayName",
                                      found->display_name ? Json(*found->display_name) : Json()}})},
          {"tokenExpiresAt", found->expires_at},
-         {"openLoans", labelled_loans(context.books, *database, loans)}}));
+         {"openLoans", labelled(context, *database, loans)}}));
 }
 
 Reply confirm_return(const LedgerContext& context, const portus::RequestContext& request,
@@ -209,7 +213,7 @@ Reply confirm_return(const LedgerContext& context, const portus::RequestContext&
     }
     const bool is_consumed = outcome->skipped.items().empty();
     return json_reply(
-        Json::object({{"returned", labelled_loans(context.books, *database, outcome->returned)},
+        Json::object({{"returned", labelled(context, *database, std::move(outcome->returned))},
                       {"skipped", std::move(outcome->skipped)},
                       {"tokenConsumed", is_consumed}}));
 }
