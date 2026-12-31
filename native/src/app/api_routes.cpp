@@ -19,8 +19,6 @@ using ledger::LedgerRouteView;
 using portus::Reply;
 using portus::RequestContext;
 
-constexpr int kUnauthorized = 401;
-constexpr int kForbidden = 403;
 constexpr int kNotFound = 404;
 constexpr int kRequestEnded = 408;
 constexpr int kPayloadTooLarge = 413;

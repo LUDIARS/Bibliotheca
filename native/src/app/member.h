@@ -13,6 +13,9 @@
 
 namespace bibliotheca::app {
 
+inline constexpr int kUnauthorized = 401;
+inline constexpr int kForbidden = 403;
+
 // 途中の proxy にもブラウザにも、控えを残させない
 [[nodiscard]] inline portus::Reply never_stored(portus::Reply reply) {
     reply.headers.emplace_back("cache-control", "private, no-store");
@@ -23,7 +26,6 @@ namespace bibliotheca::app {
                                              const ledger::LedgerContext& context,
                                              const portus::RequestContext& request,
                                              const access::Identity& caller) {
-    constexpr int kForbidden = 403;
     if (route.is_admin_only && !caller.is_admin)
         return ledger::error_reply(kForbidden, "admin_required");
     return route.handle(context, request, caller);
@@ -34,7 +36,6 @@ template <class Answer>
 [[nodiscard]] portus::Reply for_member(const access::TokenVerifier& verifier,
                                        const portus::RequestContext& request,
                                        const Answer& answer) {
-    constexpr int kUnauthorized = 401;
     const std::optional<std::string> token = access::token_of(request.headers);
     if (!token) return ledger::error_reply(kUnauthorized, "unauthorized");
     const std::optional<access::Identity> caller = verifier.verify(*token);

@@ -175,7 +175,6 @@ constexpr ScreenView kScreens[]{
 portus::RouteDef member_screen(const ScreenView& screen, const ApiOptions& api) {
     portus::RouteDef def(screen.method, screen.path, [screen, api](RequestContext& request) {
         return never_stored(for_member(api.verifier, request, [&](const access::Identity& caller) {
-            constexpr int kForbidden = 403;
             if (screen.is_admin_only && !caller.is_admin)
                 return error_reply(kForbidden, "admin_required");
             return screen.show({api, request, caller});
