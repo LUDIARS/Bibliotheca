@@ -28,7 +28,8 @@ Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面
 ## 確かめ方
 
 - 単体テスト (`ctest`)。Linux は clang 19 と GCC 13、ASan + UBSan、TSan。Windows は MSVC。
-- `native/parity/` が Node 版と C++ 版を並べて動かし、同じ要求を流して、応答と終わりの DB の行を比べる (P1)。
+- `native/parity/` が Node 版と C++ 版を並べて動かし、同じ要求を流して、応答、Cernere と OpenBD に送った要求、終わりの DB の行を比べる。
+  相手が書いた DB を開けることも確かめる。
 
 ## Node 版と変えたところ
 
@@ -37,3 +38,5 @@ Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面
 - token の発行時刻と有効開始時刻は、10 秒までの時計のずれを許す。期限は延ばさない。
 - 貸出中かどうかの確認と記録、返却の QR の確認と返却は、それぞれ 1 つのトランザクションで行う。
 - 画面の部品 (`/style.css` など) は GET と HEAD だけで返す。
+- 読めない % 列を含むパスは、変数の経路に当てない (404)。
+- 画面の部品には `last-modified` が付き、SVG の `content-type` には文字コードも書く (共通部品の動き)。

@@ -24,3 +24,4 @@ cmake --preset verify && cmake --build --preset verify && ctest --preset verify
 | `src/runtime/` | 起動の設定 |
 | `src/app/` | HTTP の経路、Corpus の案内、`main()` |
 | `tests/`、`testing/` | 単体テストと、その枠 |
+| `parity/` | Node 版と並べて動かし、応答と、外に送った要求と、DB を比べる (`node parity/run.mjs --native <bibliotheca-server>`。先に `lib/vestigium` を取り出し、リポの直下で `npm ci`) |
