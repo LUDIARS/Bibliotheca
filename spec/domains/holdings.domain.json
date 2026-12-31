@@ -7,7 +7,8 @@
     { "pathPattern": "(^|/)server/(?:book-holdings|db)\\.ts$" },
     { "pathPattern": "(^|/)server/migrations/book-holdings\\.ts$" },
     { "pathPattern": "(^|/)server/routes/(?:books|items)\\.ts$" },
-    { "pathPattern": "(^|/)test/book-holdings\\.test\\.ts$" }
+    { "pathPattern": "(^|/)test/book-holdings\\.test\\.ts$" },
+    { "pathPattern": "^native/(?:src|tests)/(?:store|master|ledger)/(?!CMakeLists\\.txt$|connection_pool\\.|database\\.|reply\\.)[^/]+$" }
   ],
   "specRefs": [
     "spec/feature/book-holdings.md",

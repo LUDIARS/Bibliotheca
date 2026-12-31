@@ -7,7 +7,8 @@
     { "pathPattern": "(^|/)server/equipment-import.*\\.ts$" },
     { "pathPattern": "(^|/)server/cli/(sign|import)-equipment\\.ts$" },
     { "pathPattern": "(^|/)server/migrations/equipment-import\\.ts$" },
-    { "pathPattern": "(^|/)test/equipment-import\\.test\\.ts$" }
+    { "pathPattern": "(^|/)test/equipment-import\\.test\\.ts$" },
+    { "pathPattern": "^native/src/support/ed25519_key\\.[^/]+$" }
   ],
   "specRefs": ["spec/feature/executive-equipment-import.md", "spec/feature/equipment-master.md"]
 }

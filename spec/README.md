@@ -18,7 +18,7 @@ spec/
 └── test/        # テスト設計
 ```
 
-> `plan/` は未設置（ロードマップは README / CLAUDE）。
+> C++ への移植の計画は [plan/cpp-port.md](plan/cpp-port.md)。ほかのロードマップは README / CLAUDE。
 
 ## feature 一覧
 | ドキュメント | 概要 |

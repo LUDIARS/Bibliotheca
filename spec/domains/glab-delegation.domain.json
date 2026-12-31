@@ -10,7 +10,8 @@
     { "pathPattern": "(^|/)vendor/cernere-composite/" },
     { "pathPattern": "(^|/)scripts/vendor-composite\\.mjs$" },
     { "pathPattern": "(^|/)tsconfig\\.glab-contracts\\.json$" },
-    { "pathPattern": "(^|/)test/glab-delegation\\.test\\.ts$" }
+    { "pathPattern": "(^|/)test/glab-delegation\\.test\\.ts$" },
+    { "pathPattern": "^native/(?:src|tests)/delegation/(?!CMakeLists\\.txt$)[^/]+$" }
   ],
   "specRefs": ["spec/feature/glab-scoped-delegation.md"]
 }
