@@ -1,4 +1,4 @@
-# C++ 版 (native/) のビルドと単体テスト
+# C++ 版 (native/) のビルド、単体テスト、Node 版との見比べ
 name: native
 
 on:
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { compiler: clang-19, preset: verify, format: true }
+          - { compiler: clang-19, preset: verify, parity: true }
           - { compiler: clang-19, preset: asan-ubsan }
           - { compiler: clang-19, preset: tsan }
           - { compiler: gcc-13, preset: verify }
@@ -42,7 +42,7 @@ jobs:
         working-directory: .
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-19 libclang-rt-19-dev llvm-19 clang-format-19 libssl-dev ninja-build
       - name: Check the formatting
-        if: matrix.format
+        if: matrix.parity
         run: git ls-files '*.cpp' '*.h' | xargs clang-format-19 --dry-run --Werror
       # ランナーの既定 (アドレス空間の乱数化が強い) だと、TSan が起動時に落ちる
       - if: matrix.preset == 'tsan'
@@ -50,6 +50,16 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }}
+      - uses: actions/setup-node@v4
+        if: matrix.parity
+        with:
+          node-version: 24
+      - name: Compare with the Node edition
+        if: matrix.parity
+        run: |
+          git -C .. submodule update --init --depth=1 lib/vestigium
+          npm ci --prefix ..
+          node parity/run.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server
 
   windows:
     name: windows (msvc)
