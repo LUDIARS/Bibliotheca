@@ -3,6 +3,9 @@
   "description": "Excubitor-owned AWS setup and explicit Bibliotheca database transfer.",
   "presetRules": [],
   "templateRules": [],
-  "membership": [{ "pathPattern": "(^|/)scripts/site/.*\\.mjs$" }],
+  "membership": [
+    { "pathPattern": "(^|/)scripts/site/.*\\.mjs$" },
+    { "pathPattern": "^native/(?:src|tests)/transfer/(?!CMakeLists\\.txt$)[^/]+$" }
+  ],
   "specRefs": ["spec/feature/aws-bootstrap.md"]
 }

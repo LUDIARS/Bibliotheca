@@ -1,10 +1,13 @@
 // Domain: service-runtime
 // bibliotheca-server: 本と機材の貸出台帳の C++ 版。リポの直下を作業ディレクトリにして、Excubitor
 // が起動する
-//   bibliotheca-server     サービスを動かす (設定は環境変数)
+//   bibliotheca-server                     サービスを動かす (設定は環境変数)
+//   bibliotheca-server data-export …       台帳の書き出しと取り込み。引数は transfer/commands.h
+//   bibliotheca-server equipment-sign …    機材の一覧の署名と取り込み。引数は intake/commands.h
 #include "access/token_verifier.h"
 #include "app/service.h"
 #include "delegation/cernere_authority.h"
+#include "intake/commands.h"
 #include "master/openbd.h"
 #include "runtime/config.h"
 #include "store/connection_pool.h"
@@ -12,6 +15,7 @@
 #include "support/environment.h"
 #include "support/path_text.h"
 #include "support/utc_time.h"
+#include "transfer/commands.h"
 
 #include <portus/env.hpp>
 #include <portus/event_loop.hpp>
@@ -27,7 +31,11 @@
 #include <exception>
 #include <filesystem>
 #include <memory>
+#include <span>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -159,22 +167,59 @@ int serve(const portus::Logger& log) {
     return 0;
 }
 
-} // namespace
+int show_result(std::string_view command, const support::Expected<std::string>& done) {
+    if (!done) {
+        const std::string message =
+            "bibliotheca " + std::string(command) + " failed: " + done.error().message + "\n";
+        (void)std::fputs(message.c_str(), stderr);
+        return 1;
+    }
+    (void)std::fputs(done->c_str(), stdout);
+    return 0;
+}
 
-int main(int argc, char** /*argv*/) {
+int run_command(std::span<const std::string_view> arguments) {
+    const std::string_view command = arguments.front();
+    const std::span<const std::string_view> options = arguments.subspan(1);
+    if (transfer::is_transfer_command(command)) {
+        const std::filesystem::path data_dir =
+            runtime::read_data_dir(support::read_environment, std::filesystem::current_path());
+        return show_result(command, transfer::run_transfer_command(command, options, data_dir));
+    }
+    if (intake::is_intake_command(command)) {
+        return show_result(command,
+                           intake::run_intake_command(command, options, support::read_environment));
+    }
+    (void)std::fputs(
+        "usage: bibliotheca-server [data-export | data-import | equipment-sign | "
+        "equipment-import]\n",
+        stderr);
+    return kUsageError;
+}
+
+int run(std::span<const std::string_view> arguments) {
+    try {
+        if (!arguments.empty()) return run_command(arguments);
+    } catch (const std::exception& error) {
+        const std::string message = std::string("bibliotheca failed: ") + error.what() + "\n";
+        (void)std::fputs(message.c_str(), stderr);
+        return 1;
+    }
     portus::Logger log = make_logger();
     portus::install_terminate_handler(log);
     int code = 1;
     try {
-        if (argc > 1) {
-            (void)std::fputs("usage: bibliotheca-server\n", stderr);
-            code = kUsageError;
-        } else {
-            code = serve(log);
-        }
+        code = serve(log);
     } catch (const std::exception& error) {
         log.error(std::string("failed: ") + error.what());
     }
     log.flush();
     return code;
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    const std::vector<std::string_view> arguments(argv + (argc > 0 ? 1 : 0), argv + argc);
+    return run(arguments);
 }

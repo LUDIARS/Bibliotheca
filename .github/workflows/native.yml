@@ -60,6 +60,7 @@ jobs:
           git -C .. submodule update --init --depth=1 lib/vestigium
           npm ci --prefix ..
           node parity/run.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server
+          node parity/commands.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server
 
   windows:
     name: windows (msvc)

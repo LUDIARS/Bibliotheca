@@ -26,6 +26,11 @@ Operator commands (one-off Node/tsx CLI; never a separate service):
 - `node --import tsx server/cli/sign-equipment.ts --input <list.json> --output <signed.json> --session <Cc session> --message <Cc message id>`
 - `node --import tsx server/cli/import-equipment.ts --input <signed.json>`
 
+The C++ edition offers the same two commands with the same options, environment and
+bundle format, so a list signed by either edition can be imported by the other:
+- `bibliotheca-server equipment-sign --input <list.json> --output <signed.json> --session <Cc session> --message <Cc message id>`
+- `bibliotheca-server equipment-import --input <signed.json>`
+
 The signer requires `CONCORDIA_URL` (trusted local Cc URL from its catalog) and
 `BIBLIOTHECA_IMPORT_SIGNING_KEY` (PEM). The importer requires
 `BIBLIOTHECA_IMPORT_PUBLIC_KEY` (PEM) and `BIBLIOTHECA_DATA` (absolute existing
