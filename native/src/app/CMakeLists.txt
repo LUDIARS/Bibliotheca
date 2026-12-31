@@ -1,6 +1,7 @@
 bibliotheca_add_unit(app
-  SOURCES api_routes.cpp corpus_manifest.cpp service.cpp
-  LINK bibliotheca_access bibliotheca_delegation bibliotheca_ledger bibliotheca_support)
+  SOURCES api_routes.cpp corpus_manifest.cpp screen_routes.cpp service.cpp
+  LINK bibliotheca_access bibliotheca_delegation bibliotheca_ledger
+    bibliotheca_screens bibliotheca_support)
 bibliotheca_add_test(app service)
 if(BUILD_TESTING)
   target_compile_definitions(bibliotheca_test_app_service PRIVATE

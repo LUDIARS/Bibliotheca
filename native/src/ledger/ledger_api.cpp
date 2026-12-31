@@ -31,4 +31,10 @@ constexpr std::array<LedgerRouteView, 15> kRoutes{{
 
 std::span<const LedgerRouteView> ledger_routes() { return kRoutes; }
 
+const LedgerRouteView* find_ledger_route(std::string_view method, std::string_view path) {
+    for (const LedgerRouteView& route : kRoutes)
+        if (route.method == method && route.path == path) return &route;
+    return nullptr;
+}
+
 } // namespace bibliotheca::ledger

@@ -1,0 +1,6 @@
+/* C++ 版の画面だけが使う見た目。ほかは public/style.css */
+[hidden] { display: none !important; }
+a.primary, a.me-badge { text-decoration: none; }
+a.primary { display: inline-block; }
+.sign-in { max-width: 420px; margin: 40px auto; }
+.label-actions { margin-top: 8px; margin-bottom: 12px; }

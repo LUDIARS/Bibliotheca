@@ -2,6 +2,7 @@
 #include "app/service.h"
 
 #include "app/corpus_manifest.h"
+#include "app/screen_routes.h"
 #include "ledger/reply.h"
 
 #include <portus/http_static.hpp>
@@ -9,6 +10,7 @@
 #include <portus/util.hpp>
 
 #include <array>
+#include <initializer_list>
 #include <iterator>
 #include <optional>
 #include <utility>
@@ -96,15 +98,24 @@ portus::HeadReplyBuilder secured_builder(Build build) {
     return [build](const RequestHead& head) { return secured(build(head)); };
 }
 
-std::vector<portus::RouteDef> static_routes(const std::filesystem::path& public_dir) {
-    constexpr std::array<const char*, 7> kFiles{
-        "apple-touch-icon.png", "favicon.ico",          "favicon.svg", "icon-192.svg",
-        "icon-512.svg",         "manifest.webmanifest", "style.css"};
+std::vector<portus::RouteDef> file_routes(const std::filesystem::path& root,
+                                          std::initializer_list<const char*> names) {
     portus::StaticFilesOptions files;
-    files.root = public_dir;
+    files.root = root;
     files.max_file_bytes = std::size_t{1} * 1024 * 1024;
-    for (const char* const file : kFiles) files.files.push_back({.path = file, .headers = {}});
+    for (const char* const name : names) files.files.push_back({.path = name, .headers = {}});
     return portus::static_file_routes(files);
+}
+
+std::vector<portus::RouteDef> public_files(const std::filesystem::path& root) {
+    return file_routes(root, {"apple-touch-icon.png", "favicon.ico", "favicon.svg", "icon-192.svg",
+                              "icon-512.svg", "manifest.webmanifest", "style.css"});
+}
+
+std::vector<portus::RouteDef> web_files(const std::filesystem::path& root) {
+    return file_routes(
+        root, {"admin.js", "app.js", "borrow.js", "labels.css", "labels.js", "mine.js", "panel.css",
+               "panel.js", "scan.js", "screen.css", "session.js", "vendor/zxing-browser.min.js"});
 }
 
 } // namespace
@@ -136,7 +147,12 @@ portus::HttpServerOptions http_options(const ServiceOptions& options, const port
         return ledger::json_reply(corpus_manifest());
     });
     std::ranges::move(api_routes(options.api), std::back_inserter(http.routes));
-    std::ranges::move(static_routes(options.public_dir), std::back_inserter(http.routes));
+    std::ranges::move(
+        screen_routes({.cernere_url = options.cernere_url, .audience = options.audience},
+                      options.api),
+        std::back_inserter(http.routes));
+    std::ranges::move(public_files(options.public_dir), std::back_inserter(http.routes));
+    std::ranges::move(web_files(options.web_dir), std::back_inserter(http.routes));
     return http;
 }
 

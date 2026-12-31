@@ -4,7 +4,7 @@ name: native
 on:
   push:
     branches: [main, feat/cpp-native]
-    paths: &native ['native/**', 'server/**', 'public/**', 'vendor/**', 'lib/**', '.gitmodules', 'package-lock.json', '.github/workflows/native.yml']
+    paths: &native ['native/**', 'server/**', 'public/**', 'web/**', 'vendor/**', 'lib/**', '.gitmodules', 'package-lock.json', '.github/workflows/native.yml']
   pull_request:
     paths: *native
 
@@ -61,6 +61,16 @@ jobs:
           npm ci --prefix ..
           node parity/run.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server
           node parity/commands.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server
+      - name: Operate the screens in Chrome
+        if: matrix.parity
+        run: node browser/run.mjs --native build/${{ matrix.preset }}/src/app/bibliotheca-server --chrome "$(command -v google-chrome)" --pictures "$RUNNER_TEMP/pictures"
+      - uses: actions/upload-artifact@v4
+        if: matrix.parity && !cancelled()
+        with:
+          name: screens
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 7
 
   windows:
     name: windows (msvc)

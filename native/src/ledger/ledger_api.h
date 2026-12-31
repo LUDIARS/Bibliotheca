@@ -35,5 +35,8 @@ struct LedgerRouteView {
 };
 
 [[nodiscard]] std::span<const LedgerRouteView> ledger_routes();
+// 表に無ければ nullptr。path は表の書き方のまま比べる
+[[nodiscard]] const LedgerRouteView* find_ledger_route(std::string_view method,
+                                                       std::string_view path);
 
 } // namespace bibliotheca::ledger

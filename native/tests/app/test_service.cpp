@@ -7,6 +7,7 @@
 
 #include <lapilli/test/check.hpp>
 
+#include <portus/crypto.hpp>
 #include <portus/event_loop.hpp>
 #include <portus/net.hpp>
 
@@ -52,6 +53,9 @@ public:
                 {.version = "9.8.7",
                  .port = 17501,
                  .public_dir = std::filesystem::path(BIBLIOTHECA_REPOSITORY_DIR) / "public",
+                 .web_dir = std::filesystem::path(BIBLIOTHECA_REPOSITORY_DIR) / "web",
+                 .cernere_url = "https://cernere.example",
+                 .audience = "https://books.example",
                  .api = {.database = pool_,
                          .books = *books_,
                          .verifier = verifier_,
@@ -330,4 +334,73 @@ LAPILLI_TEST("委譲の口の、開けていない操作は、Cernere に聞く�
     check_error(service.delegated("POST", "/loans", std::string(65 * 1024, 'x')), 413,
                 "invalid_delegated_body");
     LAPILLI_CHECK_EQ(service.consumed.load(), 0);
+}
+
+LAPILLI_TEST("画面の外枠は誰にでも返し、中身は会員にだけ返す") {
+    const RunningService service;
+    const portus::FetchResponse home = service.send("GET", "/");
+    LAPILLI_CHECK_EQ(home.status, 200);
+    LAPILLI_CHECK_EQ(home.headers.get("content-type"), std::string("text/html; charset=utf-8"));
+    LAPILLI_CHECK_EQ(home.headers.get("cache-control"), std::string("no-cache"));
+    LAPILLI_CHECK(home.body.find("https://cernere.example/auth/login?project=bibliotheca&amp;"
+                                 "return=https%3A%2F%2Fbooks.example%2F") != std::string::npos);
+    LAPILLI_CHECK_EQ(service.send("GET", "/index.html").body, home.body);
+    LAPILLI_CHECK_EQ(service.send("GET", "/labels").status, 200);
+    LAPILLI_CHECK_EQ(service.send("GET", "/declarative.html").status, 200);
+    LAPILLI_CHECK_EQ(service.send("GET", "/app.js").status, 200);
+
+    check_error(service.send("GET", "/screen/shell"), 401, "unauthorized");
+    const portus::FetchResponse shell = service.as("ann", "GET", "/screen/shell");
+    LAPILLI_CHECK_EQ(shell.status, 200);
+    LAPILLI_CHECK_EQ(shell.headers.get("cache-control"), std::string("private, no-store"));
+    for (const char* const path : {"/screen/labels", "/screen/books", "/screen/return"})
+        check_error(service.as("ann", "POST", path, Json::object()), 403, "admin_required");
+    check_error(service.as("ann", "GET", "/screen/equipment"), 403, "admin_required");
+}
+
+LAPILLI_TEST("画面の断片: 確かめて、借りて、QR を見せて返す") {
+    const RunningService service;
+    const auto body_has = [](const portus::FetchResponse& response, const std::string& text) {
+        return response.status == 200 && response.body.find(text) != std::string::npos;
+    };
+    LAPILLI_CHECK(body_has(service.as("ann", "GET", "/screen/lookup?source=book&key=9784101001029"),
+                           "本 978"));
+    LAPILLI_CHECK(
+        body_has(service.as("ann", "GET", "/screen/lookup?source=equipment&key=BB-1"), "カメラ"));
+    check_error(service.as("ann", "GET", "/screen/lookup?source=equipment&key=X"), 404,
+                "not_found");
+    LAPILLI_CHECK_EQ(service
+                         .as("ann", "POST", "/api/loans",
+                             Json::object({{"source", "equipment"}, {"external_key", "BB-1"}}))
+                         .status,
+                     201);
+    LAPILLI_CHECK(body_has(service.as("ann", "GET", "/screen/mine"), "カメラ"));
+    LAPILLI_CHECK(body_has(service.as("ann", "GET", "/screen/open"), "カメラ"));
+    LAPILLI_CHECK(!body_has(service.as("ann", "GET", "/screen/open"), "data-return"));
+    LAPILLI_CHECK(body_has(service.as("boss", "GET", "/screen/open"), R"(data-return="1")"));
+    LAPILLI_CHECK(body_has(service.as("boss", "GET", "/screen/panel"), "/api/loans/1/return"));
+    LAPILLI_CHECK(body_has(service.as("ann", "POST", "/screen/return-qr"), "<svg"));
+
+    const std::string token =
+        Json::parse(service.as("ann", "POST", "/api/returns/token").body).at("token").as_string();
+    LAPILLI_CHECK(body_has(
+        service.as("boss", "POST", "/screen/return", Json::object({{"token", token}})), "カメラ"));
+    check_error(service.as("boss", "POST", "/screen/return", Json::object({{"token", "x"}})), 404,
+                "token_invalid_or_expired");
+    LAPILLI_CHECK(body_has(service.as("boss", "GET", "/screen/equipment"), "BB-1"));
+    LAPILLI_CHECK(
+        body_has(service.as("boss", "POST", "/screen/labels", Json::object()), "1 items"));
+    LAPILLI_CHECK(body_has(
+        service.as("boss", "POST", "/screen/labels", Json::object({{"codes", Json::array({"X"})}})),
+        "印刷対象がありません"));
+    LAPILLI_CHECK(body_has(service.as("boss", "POST", "/screen/books",
+                                      Json::object({{"isbns", Json::array({"9784101001029"})}})),
+                           "1 / 1 件"));
+}
+
+LAPILLI_TEST("読み取りの部品 (ZXing) は、npm の @zxing/browser 0.1.5 の中身のまま") {
+    const RunningService service;
+    LAPILLI_CHECK_EQ(
+        portus::hex(portus::sha256(service.send("GET", "/vendor/zxing-browser.min.js").body)),
+        std::string("b5ad3df920738ca7adcb74508d7e6b6a5b9024993fb9a0c702da1ad8964eca07"));
 }

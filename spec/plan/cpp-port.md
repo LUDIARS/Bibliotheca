@@ -30,6 +30,7 @@ Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面
 - 単体テスト (`ctest`)。Linux は clang 19 と GCC 13、ASan + UBSan、TSan。Windows は MSVC。
 - `native/parity/` が Node 版と C++ 版を並べて動かし、同じ要求を流して、応答、Cernere と OpenBD に送った要求、終わりの DB の行を比べる。
   相手が書いた DB を開けることも確かめる。
+- `native/browser/` が本物の Chrome で画面を操作する ([画面の仕様](../feature/screens.md))。
 
 ## Node 版と変えたところ
 
@@ -41,3 +42,8 @@ Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面
 - 読めない % 列を含むパスは、変数の経路に当てない (404)。
 - 台帳の書き出しは、SQLite の backup の代わりに `VACUUM INTO` で写しを作る。束の形は同じ。
 - 画面の部品には `last-modified` が付き、SVG の `content-type` には文字コードも書く (共通部品の動き)。
+- 画面の機材の登録 (1 件と CSV) は無くした。API は前からいつも断る (取り込みのコマンドだけが足せる)。代わりに、その旨を書いた。
+- 宣言の画面 (`/declarative.html`) は、最初の画面と同じ token でサインインする。Node 版は別の名前の token を読んでいた。
+- カメラは、読み終わると止まる。ほかのタブに移ったときも止まる。
+- 読み込みに失敗しただけでは、サインインの token を捨てない。捨てるのは 401 のときだけ。
+- `/src/` の下の TypeScript は配らない。
