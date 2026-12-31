@@ -23,6 +23,8 @@ add_subdirectory(src/master)
 add_subdirectory(src/access)
 add_subdirectory(src/delegation)
 add_subdirectory(src/ledger)
+add_subdirectory(src/intake)
+add_subdirectory(src/transfer)
 add_subdirectory(src/app)
 
 ludiars_cxx_check_targets(PREFIX bibliotheca_ MODE WARNING)

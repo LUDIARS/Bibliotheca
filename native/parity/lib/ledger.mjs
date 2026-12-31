@@ -36,6 +36,6 @@ export function rowsOf(dataDir) {
 export function shapeOf(dataDir) {
   const db = open(dataDir, { readOnly: true });
   try {
-    return db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY rowid").all();
+    return db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name").all();
   } finally { db.close(); }
 }
