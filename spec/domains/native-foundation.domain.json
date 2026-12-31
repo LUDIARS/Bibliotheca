@@ -1,0 +1,34 @@
+{
+  "name": "native-foundation",
+  "description": "C++ 版の土台。失敗の型、環境変数とパスの扱い、テストの枠、Node 版との見比べ、ビルドの設定と CI を持つ。台帳の決まりは持たない。",
+  "presetRules": [],
+  "templateRules": [],
+  "membership": [
+    {
+      "pathPattern": "^native/src/support/(?!ed25519_key\\.)[^/]+$"
+    },
+    {
+      "pathPattern": "^native/(?:tests/support|testing|parity|browser|cmake)/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "^native/[^/]+$"
+    },
+    {
+      "pathPattern": "^native/src/[^/]+/CMakeLists\\.txt$"
+    },
+    {
+      "pathPattern": "^\\.github/workflows/native\\.yml$"
+    },
+    {
+      "pathPattern": "^\\.gitmodules$"
+    },
+    {
+      "pathPattern": "^cpp-rules\\.json$"
+    }
+  ],
+  "specRefs": [
+    "spec/plan/cpp-port.md#決めたこと",
+    "spec/plan/cpp-port.md#確かめ方"
+  ],
+  "rationale": "どのドメインからも使う最下層。機能のドメインに入れると依存の向きが逆になる。"
+}

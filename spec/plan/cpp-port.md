@@ -1,0 +1,39 @@
+# C++ への移植
+
+## 目的
+
+Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面 (ISBN のバーコードと QR のカメラ読み取りを含む)、
+機材の取り込みと署名のコマンドまでを C++ にする。画面も React と TypeScript を使わない。
+
+## 決めたこと
+
+- 置き場所は `native/`、実行ファイルは `bibliotheca-server`。Node 版 (`server/`、`public/src/`) は、C++ 版が本番で動くまで消さない。
+- HTTP、JSON、ログ、署名の検証、HTML の組み立ては Portus、SQLite の口は Lapilli の `cpp/sqlite`、守りは Lorica を使う。同じものをここに作らない。
+- DB は今の `bibliotheca.db` をそのまま使う。表と索引の文は Node 版と 1 文字も変えない。どちらの版が作った DB も、もう片方が開ける。
+- 環境変数、ポート、公開の URL、Cernere との約束、GLAB から委譲される口は変えない。
+- 応答の状態、本文、見出しは Node 版と同じにする。
+- 画面の HTML は C++ が作り、ブラウザ側は手書きの小さな JS だけにする。カメラの読み取りだけは、Node 版と同じ ZXing の配布物を固定して置く。
+- 作業用の枝は `feat/cpp-native`。PR で積む。
+
+## 段
+
+| 段 | 中身 |
+|---|---|
+| P0 | ビルド、CI、起動の設定、DB の表、台帳の API、Corpus の案内、GLAB の委譲 |
+| P1 | Node 版と並べて動かす見比べ |
+| P2 | 機材の署名と取り込み、データの書き出しと取り込み |
+| P3 | 画面、QR の作成、カメラの読み取り、本物の Chrome での操作 |
+| P4 | 本番の切り替え、台帳のデータの移行、Node 版の削除 (どれも持ち主の返事をもらってから) |
+
+## 確かめ方
+
+- 単体テスト (`ctest`)。Linux は clang 19 と GCC 13、ASan + UBSan、TSan。Windows は MSVC。
+- `native/parity/` が Node 版と C++ 版を並べて動かし、同じ要求を流して、応答と終わりの DB の行を比べる (P1)。
+
+## Node 版と変えたところ
+
+- 形の違う入力 (数の `external_key` や `note` など) は、500 ではなく理由の付いた 400 で断る。
+- 本文の上限は 1 MiB。長さの分からない (chunked の) 本文は受けない。
+- token の発行時刻と有効開始時刻は、10 秒までの時計のずれを許す。期限は延ばさない。
+- 貸出中かどうかの確認と記録、返却の QR の確認と返却は、それぞれ 1 つのトランザクションで行う。
+- 画面の部品 (`/style.css` など) は GET と HEAD だけで返す。

@@ -15,6 +15,15 @@
     },
     {
       "pathPattern": "(^|/)test/(?:required-env|vault-only-config)\\.test\\.ts$"
+    },
+    {
+      "pathPattern": "^native/(?:src|tests)/(?:app|access|runtime)/(?!CMakeLists\\.txt$)(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "^native/src/store/(?:connection_pool|database)\\.[^/]+$"
+    },
+    {
+      "pathPattern": "^native/src/ledger/reply\\.[^/]+$"
     }
   ],
   "specRefs": [
