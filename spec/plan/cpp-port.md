@@ -40,3 +40,4 @@ Bibliotheca を Node / TypeScript から C++23 へ移す。台帳、API、画面
 - 画面の部品 (`/style.css` など) は GET と HEAD だけで返す。
 - 読めない % 列を含むパスは、変数の経路に当てない (404)。
 - 台帳の書き出しは、SQLite の backup の代わりに `VACUUM INTO` で写しを作る。束の形は同じ。
+- 画面の部品には `last-modified` が付き、SVG の `content-type` には文字コードも書く (共通部品の動き)。

@@ -15,8 +15,8 @@ import { READS, REQUESTS } from './lib/requests.mjs';
 const { values: args } = parseArgs({ options: { native: { type: 'string' } } });
 assert(args.native, '--native <bibliotheca-server> が要ります');
 
-// 届け方だけの見出し。答えの中身には関わらない
-const IGNORED_HEADERS = ['connection', 'content-length', 'date', 'keep-alive', 'transfer-encoding', 'x-request-id'];
+// 届け方だけの見出し。答えの中身には関わらない。last-modified は、共通部品 (Portus) が画面の部品に足す
+const IGNORED_HEADERS = ['last-modified', 'connection', 'content-length', 'date', 'keep-alive', 'transfer-encoding', 'x-request-id'];
 
 async function answer(edition, { method, path, headers, body, keepToken }) {
   const sent = body?.replaceAll('{{token}}', edition.token ?? '');
@@ -27,6 +27,7 @@ async function answer(edition, { method, path, headers, body, keepToken }) {
   const [response] = await once(request, 'response');
   const bytes = await buffer(response);
   const type = response.headers['content-type'] ?? '';
+  if (type === 'image/svg+xml; charset=utf-8') response.headers['content-type'] = 'image/svg+xml'; // SVG の文字コードは Portus だけが書く
   const isText = !type.startsWith('image/') || type.includes('svg');
   if (keepToken) edition.token = JSON.parse(bytes.toString('utf8')).token;
   return {
