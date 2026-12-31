@@ -24,6 +24,8 @@ using portus::RequestHead;
 // 書誌 (外のサービス) を待つ要求が何本かあっても、ほかの要求を止めない
 constexpr std::size_t kWorkerThreads = 16;
 
+constexpr const char* kPlainText = "text/plain; charset=UTF-8"; // Hono は、本文が空でも付ける
+
 struct HeaderView {
     std::string_view name;
     std::string_view value;
@@ -51,6 +53,7 @@ Reply secured(Reply reply) {
 Reply preflight(const portus::RequestContext& request) {
     constexpr std::size_t kMaxNames = 100;
     Reply reply = Reply::no_content();
+    reply.headers.emplace_back("content-type", kPlainText);
     reply.headers.emplace_back("access-control-allow-methods", "GET,POST,OPTIONS");
     const std::string wanted =
         request.headers.combined("access-control-request-headers").value_or("");
@@ -73,7 +76,7 @@ Reply not_found(const RequestHead& head) {
     if (std::optional<Reply> refused = refuse_delegated_head(head, false))
         return *std::move(refused);
     if (head.target.starts_with("/api/")) return ledger::error_reply(kNotFound, "not_found");
-    return {kFound, "", {{"location", "/"}}};
+    return {kFound, "", {{"content-type", kPlainText}, {"location", "/"}}};
 }
 
 Reply too_large(const RequestHead& head) {
@@ -85,8 +88,7 @@ Reply too_large(const RequestHead& head) {
 
 Reply internal_error(const RequestHead&) {
     constexpr int kInternalError = 500;
-    return {
-        kInternalError, "Internal Server Error", {{"content-type", "text/plain; charset=UTF-8"}}};
+    return {kInternalError, "Internal Server Error", {{"content-type", kPlainText}}};
 }
 
 template <class Build>
