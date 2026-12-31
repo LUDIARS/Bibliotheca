@@ -35,7 +35,8 @@
 ## 確かめ方
 
 `native/browser/run.mjs` が本物の Chrome を動かし、サインイン、バーコードと QR の読み取り、貸出、返却、ラベル、宣言の画面までを操作する。
-カメラには、作った絵 (ISBN のバーコードと、この画面自身が出した QR) を流す。
+カメラには、作った絵 (ISBN のバーコードと、この画面自身が出した QR) を、手に持ったときのように少しずつ向きを変えて流す。
+ZXing は、向きが 1 つだけだと、正しい QR でも 4% ほどを見つけられない。向きが少し変われば読める (300 個の返却の QR と 8 つの向きで確かめた)。
 
 ```sh
 node native/browser/run.mjs --native <bibliotheca-server> --chrome <Chrome> --pictures <絵の置き場所>

@@ -16,20 +16,28 @@ function barcodeBars(isbn) {
   return `101${left.join('')}01010${digits.slice(7).map((digit) => RIGHT[digit]).join('')}101`;
 }
 
+// 手に持ったスマホのように、少しずつ向きを変えて写す。ZXing は、向きが 1 つだけだと、正しい QR でも 4% ほどを見つけられない
+const ANGLES = [0, 3, -4, 7, -2, 10, -7, 5];
+
 /** 白い紙に、isDark(x, y) の絵を、1 マス scale 画素で真ん中に写す。 */
 function film(file, columns, rows, scale, isDark) {
-  const light = Buffer.alloc(WIDTH * HEIGHT, 235);
-  const left = Math.floor((WIDTH - columns * scale) / 2);
-  const top = Math.floor((HEIGHT - rows * scale) / 2);
-  assert(left > 20 && top > 20, '絵がカメラに収まらない');
-  for (let y = 0; y < rows * scale; y += 1) {
-    for (let x = 0; x < columns * scale; x += 1) {
-      if (isDark(Math.floor(x / scale), Math.floor(y / scale))) light[(top + y) * WIDTH + left + x] = 16;
+  assert(Math.hypot(columns, rows) * scale < WIDTH && rows * scale < HEIGHT - 40, '絵がカメラに収まらない');
+  const frames = ANGLES.map((degrees) => {
+    const light = Buffer.alloc(WIDTH * HEIGHT, 235);
+    const cos = Math.cos((degrees * Math.PI) / 180) / scale;
+    const sin = Math.sin((degrees * Math.PI) / 180) / scale;
+    for (let y = 0; y < HEIGHT; y += 1) {
+      for (let x = 0; x < WIDTH; x += 1) {
+        const [right, down] = [x + 0.5 - WIDTH / 2, y + 0.5 - HEIGHT / 2];
+        const column = Math.floor(right * cos + down * sin + columns / 2);
+        const row = Math.floor(down * cos - right * sin + rows / 2);
+        if (column >= 0 && column < columns && row >= 0 && row < rows && isDark(column, row)) light[y * WIDTH + x] = 16;
+      }
     }
-  }
-  const frame = Buffer.concat([Buffer.from('FRAME\n'), light, Buffer.alloc(WIDTH * HEIGHT / 2, 128)]);
+    return Buffer.concat([Buffer.from('FRAME\n'), light, Buffer.alloc((WIDTH * HEIGHT) / 2, 128)]);
+  });
   // 書いている途中のファイルを Chrome に読ませない
-  writeFileSync(`${file}.next`, Buffer.concat([Buffer.from(`YUV4MPEG2 W${WIDTH} H${HEIGHT} F10:1 Ip A1:1 C420jpeg\n`), frame, frame]));
+  writeFileSync(`${file}.next`, Buffer.concat([Buffer.from(`YUV4MPEG2 W${WIDTH} H${HEIGHT} F10:1 Ip A1:1 C420jpeg\n`), ...frames]));
   renameSync(`${file}.next`, file);
 }
 
@@ -45,5 +53,5 @@ export function filmQr(file, svg) {
   for (const [, x, y, width] of svg.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
     for (let step = 0; step < Number(width); step += 1) dark.add(`${Number(x) + step},${y}`);
   }
-  film(file, side, side, Math.floor(400 / side), (x, y) => dark.has(`${x},${y}`));
+  film(file, side, side, Math.floor(360 / side), (x, y) => dark.has(`${x},${y}`));
 }
