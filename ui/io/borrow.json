@@ -1,0 +1,79 @@
+{
+ "format": "bibliotheca-ui-io/1",
+ "scene": "borrow",
+ "title": "借りる",
+ "about": "本か機材を読み取り、中身を確かめてから借ります。",
+ "address": "#borrow",
+ "menu": true,
+ "own": false,
+ "state": {"source":"book","key":""},
+ "needs": [{"part":"item-pick","why":"借りる物の番号を、カメラか手で入れます。"},{"part":"item-borrow","why":"違う物を借りないように、中身を確かめてから借ります。"}],
+ "parts": ["item-borrow","item-pick","me-line"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "サインインしている人",
+   "route": "GET /api/me",
+   "input": {},
+   "output": {"displayName":{"type":["string","null"],"text":"文字 (空あり)","required":true},"isAdmin":{"type":"boolean","text":"真偽","required":true},"userId":{"type":"string","text":"文字","required":true}},
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["me-line"]
+  },
+  {
+   "op": "items.lookup",
+   "level": "read",
+   "about": "番号から、本か機材の中身を調べる",
+   "route": "GET /api/items/lookup",
+   "input": {"source":{"type":"string","enum":["book","equipment"],"required":true,"from":["{$props.source}"]},"key":{"type":"string","required":true,"from":["{$props.key}"]}},
+   "output": {
+    "meta.author": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "meta.isbn": {"type":"string","text":"文字","required":false},
+    "meta.name": {"type":"string","text":"文字","required":false},
+    "meta.publisher": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "meta.qrCode": {"type":"string","text":"文字","required":false},
+    "meta.spec": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "meta.title": {"type":"string","text":"文字","required":false},
+    "source": {"type":"string","enum":["book","equipment"],"text":"`book` `equipment`","required":true}
+   },
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。","bad_source":"本か機材かを選んでください。","bad_key":"番号を入れてください。","not_found":"見つかりませんでした。本は OpenBD に無い事があります。機材は、管理者に登録を頼んでください。"},
+   "note": "本の時は isbn から publisher まで、機材の時は qrCode から spec までが付く。本は、控えに無ければ外の OpenBD に聞く。",
+   "parts": ["item-borrow"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "loans.create",
+   "level": "write",
+   "about": "自分の名前で借りる",
+   "route": "POST /api/loans",
+   "input": {
+    "due_at": {"type":["string","null"],"required":false,"from":["入力欄「返す予定の日」"]},
+    "note": {"type":["string","null"],"required":false,"from":["入力欄「メモ」"]},
+    "source": {"type":"string","enum":["book","equipment"],"required":true,"from":["{$props.source}"]},
+    "external_key": {"type":"string","required":true,"from":["{$props.key}"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "unauthorized": "サインインしてください。",
+    "invalid_token": "サインインが切れました。もう一度サインインしてください。",
+    "bad_json": "送った中身を読めませんでした。もう一度やり直してください。",
+    "bad_source": "本か機材かを選んでください。",
+    "bad_external_key": "番号を入れてください。",
+    "bad_due_at": "返す予定の日を選び直してください。",
+    "bad_note": "メモを書き直してください。",
+    "book_not_found": "本が見つかりませんでした。番号を確かめてください。",
+    "equipment_not_registered": "登録していない機材です。管理者に登録を頼んでください。",
+    "already_borrowed": "これは、もう借りられています。「貸出中の一覧」で、だれが持っているかを見られます。",
+    "request_ended": "途中で通信が切れました。もう一度やり直してください。",
+    "payload_too_large": "送った文が長すぎます。分けて送ってください。"
+   },
+   "note": "返した事にできるのは管理者だけなので、借りる前に確かめる。",
+   "parts": ["item-borrow"]
+  }
+ ],
+ "links": ["#borrow","#my-loans"]
+}

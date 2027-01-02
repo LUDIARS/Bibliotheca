@@ -1,0 +1,10 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "returns",
+  "title": "返却の受け付け",
+  "own": true,
+  "about": "管理者だけが使います。",
+  "needs": [{ "part": "return-desk", "why": "目の前の人の QR を読んで、返す物を受け取ります。" }, { "part": "return-choices", "why": "受け取った物だけを返却済みにします。" }],
+  "body": [{ "type": "part", "part": "return-desk" }]
+}

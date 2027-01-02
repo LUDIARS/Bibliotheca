@@ -1,0 +1,59 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "return-choices",
+  "title": "返す物を選ぶ所",
+  "own": true,
+  "props": { "token": { "type": "text" } },
+  "emits": { "close": [] },
+  "reads": { "found": { "op": "returns.lookup", "input": { "token": "{$props.token}" } } },
+  "words": { "kind": { "book": "本", "equipment": "機材" } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.found.borrower.displayName??$reads.found.borrower.userId} さんが借りている物",
+      "body": [
+        { "type": "text", "value": "借りている物はありません。", "tone": "soft", "when": { "path": "$reads.found.openLoans", "empty": true } },
+        {
+          "type": "table",
+          "from": "$reads.found.openLoans",
+          "key": "id",
+          "when": { "path": "$reads.found.openLoans", "empty": false },
+          "columns": [
+            { "label": "物", "value": "{label??external_key}" },
+            { "label": "種類", "value": "{source|words:kind}" },
+            { "label": "番号", "value": "{external_key}" },
+            { "label": "借りた時", "value": "{borrowed_at|datetime}" }
+          ]
+        },
+        {
+          "type": "form",
+          "when": { "path": "$reads.found.openLoans", "empty": false },
+          "title": "返す物を選ぶ",
+          "fields": [
+            {
+              "name": "loanIds",
+              "label": "返す物",
+              "input": "checks",
+              "required": true,
+              "optionsFrom": { "from": "$reads.found.openLoans", "value": "{id}", "label": "{label??external_key} ({external_key})" }
+            }
+          ],
+          "submit": {
+            "label": "選んだ物を返却済みにする",
+            "op": "returns.confirm",
+            "input": { "token": "{$props.token}" },
+            "look": "main",
+            "confirm": "{$reads.found.borrower.displayName??$reads.found.borrower.userId} さんの {$input.loanIds|count} 件を返却済みにします。元には戻せません。",
+            "done": [
+              { "when": { "path": "$result.skipped", "empty": false }, "value": "{$result.returned|count} 件を返却済みにしました。{$result.skipped|count} 件は返せませんでした。" },
+              "{$result.returned|count} 件を返却済みにしました。"
+            ]
+          }
+        }
+      ],
+      "when": { "path": "$reads.found.borrower.userId", "empty": false }
+    },
+    { "type": "link", "label": "終わって、次の QR を読む", "emit": { "event": "close" } }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "format": "bibliotheca-ui-io/1",
+ "scene": "returns",
+ "title": "返却の受け付け",
+ "about": "管理者だけが使います。",
+ "address": "#returns",
+ "menu": true,
+ "own": true,
+ "state": {},
+ "needs": [{"part":"return-desk","why":"目の前の人の QR を読んで、返す物を受け取ります。"},{"part":"return-choices","why":"受け取った物だけを返却済みにします。"}],
+ "parts": ["return-choices","return-desk"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "サインインしている人",
+   "route": "GET /api/me",
+   "input": {},
+   "output": {"isAdmin":{"type":"boolean","text":"真偽","required":true}},
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["return-desk"]
+  },
+  {
+   "op": "returns.lookup",
+   "level": "read",
+   "about": "読んだ QR の人と、その人がまだ返していない物。管理者だけ",
+   "route": "POST /api/returns/lookup",
+   "input": {"token":{"type":"string","required":true,"from":["{$props.token}"]}},
+   "output": {
+    "borrower.displayName": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "borrower.userId": {"type":"string","text":"文字","required":true},
+    "openLoans": {"type":"array","text":"並び","required":true},
+    "openLoans[].borrowed_at": {"type":"string","text":"ISO 8601 の時刻","required":true},
+    "openLoans[].external_key": {"type":"string","text":"文字","required":true},
+    "openLoans[].id": {"type":"integer","text":"整数","required":true},
+    "openLoans[].label": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "openLoans[].source": {"type":"string","enum":["book","equipment"],"text":"`book` `equipment`","required":true}
+   },
+   "empty": [],
+   "errors": {
+    "unauthorized": "サインインしてください。",
+    "invalid_token": "サインインが切れました。もう一度サインインしてください。",
+    "admin_required": "管理者だけができます。",
+    "bad_json": "送った中身を読めませんでした。もう一度やり直してください。",
+    "token_invalid_or_expired": "QR が切れたか、もう使われています。借りた人に、新しい QR を出してもらってください。"
+   },
+   "note": "道は POST だが、読むだけで何も変えない。",
+   "parts": ["return-choices"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "returns.confirm",
+   "level": "human",
+   "about": "読んだ QR の人の、選んだ物を返却済みにする。管理者だけ",
+   "route": "POST /api/returns/confirm",
+   "planned": {"route":"POST /api/returns/confirm","why":"口はあるが (`native/src/ledger/loan_handlers.cpp` の confirm_return)、番号を数の並びでだけ受け、文字の番号は黙って捨てる。宣言の「いくつも選ぶ」欄は文字を送るので、文字の番号も受けるようにする。"},
+   "input": {"loanIds":{"type":"array","items":{"type":"string"},"required":true,"from":["入力欄「返す物」"]},"token":{"type":"string","required":true,"from":["{$props.token}"]}},
+   "confirm": true,
+   "output": {"returned":{"type":"array","text":"並び","required":true},"skipped":{"type":"array","text":"文字の並び","required":true}},
+   "errors": {
+    "unauthorized": "サインインしてください。",
+    "invalid_token": "サインインが切れました。もう一度サインインしてください。",
+    "admin_required": "管理者だけができます。",
+    "bad_json": "送った中身を読めませんでした。もう一度やり直してください。",
+    "no_loans_selected": "返す物を 1 つ以上選んでください。",
+    "token_invalid_or_expired": "QR が切れたか、もう使われています。借りた人に、新しい QR を出してもらってください。",
+    "no_loans_returned": "返却済みにできた物がありません。もう返されているかもしれません。"
+   },
+   "note": "選んだ物が全部返せた時だけ、QR を使い切る。1 件ずつ送ると、1 件目で QR が切れる。",
+   "parts": ["return-choices"]
+  }
+ ],
+ "links": []
+}

@@ -1,0 +1,13 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "my-loans",
+  "title": "自分の貸出",
+  "needs": [{ "part": "my-loan-list", "why": "何を、いつまで借りているかを確かめます。" }, { "part": "return-qr", "why": "返す時に、管理者へ見せます。" }],
+  "body": [
+    { "type": "part", "part": "me-line" },
+    { "type": "part", "part": "return-qr" },
+    { "type": "part", "part": "my-loan-list" },
+    { "type": "link", "label": "続けて借りる", "go": "borrow" }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "format": "bibliotheca-ui-io/1",
+ "scene": "book-cache",
+ "title": "本の下調べ",
+ "about": "管理者だけが使います。",
+ "address": "#book-cache",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"books-cache","why":"貸し出しの日の前に、本の中身を控えておきます。"}],
+ "parts": ["books-cache"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "サインインしている人",
+   "route": "GET /api/me",
+   "input": {},
+   "output": {"isAdmin":{"type":"boolean","text":"真偽","required":true}},
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["books-cache"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "books.cache-lines",
+   "level": "write",
+   "about": "本の番号をまとめて調べて、中身を控えておく。管理者だけ",
+   "route": "POST /api/items/books/bulk",
+   "planned": {"route":"POST /api/items/books/bulk","why":"口はあるが (`native/src/ledger/item_handlers.cpp` の warm_books)、番号の並びでだけ受ける。行で分けるのは画面がしている (`web/admin.js` の warmBooks)。1 つの文を受けて、サービスの側で分ける。"},
+   "input": {"lines":{"type":"string","required":true,"from":["入力欄「ISBN」"]}},
+   "confirm": false,
+   "output": {
+    "ok": {"type":"integer","text":"整数","required":true},
+    "results[].isbn": {"type":"string","text":"文字","required":true},
+    "results[].ok": {"type":"boolean","text":"真偽","required":true},
+    "results[].title": {"type":"string","text":"文字","required":false},
+    "total": {"type":"integer","text":"整数","required":true}
+   },
+   "errors": {
+    "unauthorized": "サインインしてください。",
+    "invalid_token": "サインインが切れました。もう一度サインインしてください。",
+    "admin_required": "管理者だけができます。",
+    "isbns_required": "ISBN を 1 つ以上書いてください。",
+    "request_ended": "途中で通信が切れました。もう一度やり直してください。",
+    "payload_too_large": "送った文が長すぎます。分けて送ってください。"
+   },
+   "parts": ["books-cache"]
+  }
+ ],
+ "links": []
+}

@@ -1,0 +1,31 @@
+{
+  "me.get": {
+    "level": "read",
+    "about": "サインインしている人",
+    "route": "GET /api/me",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "output": { "userId": "text", "displayName": "text?", "role": "text", "isAdmin": "flag" },
+    "errors": ["unauthorized", "invalid_token"]
+  },
+  "items.lookup": {
+    "level": "read",
+    "about": "番号から、本か機材の中身を調べる",
+    "route": "GET /api/items/lookup",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "input": { "source": "=book|equipment", "key": "text" },
+    "output": {
+      "source": "=book|equipment",
+      "meta": { "isbn?": "text", "title?": "text", "author?": "text?", "publisher?": "text?", "cover?": "text?", "qrCode?": "text", "name?": "text", "spec?": "text?" }
+    },
+    "errors": ["unauthorized", "invalid_token", "bad_source", "bad_key", "not_found"],
+    "note": "本の時は isbn から publisher まで、機材の時は qrCode から spec までが付く。本は、控えに無ければ外の OpenBD に聞く。"
+  },
+  "equipment.list": {
+    "level": "read",
+    "about": "登録してある機材。新しい物から",
+    "route": "GET /api/items/equipment",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "output": { "items": [{ "qr_code": "text", "name": "text", "spec": "text?", "added_at": "iso", "added_by_user_id": "text" }] },
+    "errors": ["unauthorized", "invalid_token"]
+  }
+}

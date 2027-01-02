@@ -1,0 +1,30 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "bibliotheca",
+ "contract": "bb-front/1",
+ "operations": {
+  "equipment.list": {"level":"read","about":"登録してある機材。新しい物から","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "items.lookup": {
+   "level": "read",
+   "about": "番号から、本か機材の中身を調べる",
+   "input": {"type":"object","additionalProperties":false,"properties":{"source":{"type":"string","enum":["book","equipment"]},"key":{"type":"string"}},"required":["source","key"]}
+  },
+  "loans.create": {
+   "level": "write",
+   "about": "自分の名前で借りる",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"source":{"type":"string","enum":["book","equipment"]},"external_key":{"type":"string"},"due_at":{"type":["string","null"]},"note":{"type":["string","null"]}},
+    "required": ["source","external_key"]
+   }
+  },
+  "loans.mine": {"level":"read","about":"自分が借りた物","input":{"type":"object","additionalProperties":false,"properties":{"all":{"type":"string","enum":["1"]}}}},
+  "loans.open": {"level":"read","about":"まだ返していない物の全部","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "loans.return": {"level":"human","about":"1 件を返却済みにする。管理者だけ","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"integer"}},"required":["id"]}},
+  "me.get": {"level":"read","about":"サインインしている人","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "returns.issue": {"level":"write","about":"返す時に見せる QR の番号を出す。60 秒で切れる","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "returns.lookup": {"level":"read","about":"読んだ QR の人と、その人がまだ返していない物。管理者だけ","input":{"type":"object","additionalProperties":false,"properties":{"token":{"type":"string"}},"required":["token"]}}
+ }
+}

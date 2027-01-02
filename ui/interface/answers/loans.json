@@ -1,0 +1,110 @@
+{
+  "loans.open": {
+    "level": "read",
+    "about": "まだ返していない物の全部",
+    "route": "GET /api/loans/open",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "output": {
+      "items": [
+        {
+          "id": "integer",
+          "source": "=book|equipment",
+          "external_key": "text",
+          "borrower_user_id": "text",
+          "borrower_display_name": "text?",
+          "borrowed_at": "iso",
+          "due_at": "text?",
+          "returned_at": "iso?",
+          "returned_by_user_id": "text?",
+          "note": "text?",
+          "label": "text?"
+        }
+      ]
+    },
+    "errors": ["unauthorized", "invalid_token"]
+  },
+  "loans.mine": {
+    "level": "read",
+    "about": "自分が借りた物",
+    "route": "GET /api/loans/mine",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "input": { "all?": "=1" },
+    "output": {
+      "items": [
+        {
+          "id": "integer",
+          "source": "=book|equipment",
+          "external_key": "text",
+          "borrower_user_id": "text",
+          "borrower_display_name": "text?",
+          "borrowed_at": "iso",
+          "due_at": "text?",
+          "returned_at": "iso?",
+          "returned_by_user_id": "text?",
+          "note": "text?",
+          "label": "text?"
+        }
+      ]
+    },
+    "errors": ["unauthorized", "invalid_token"],
+    "note": "`all` を 1 にすると、返した物も入る。その時は新しい 200 件まで。"
+  },
+  "loans.create": {
+    "level": "write",
+    "about": "自分の名前で借りる",
+    "route": "POST /api/loans",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "input": { "source": "=book|equipment", "external_key": "text", "due_at?": "text?", "note?": "text?" },
+    "output": {
+      "loan": {
+        "id": "integer",
+        "source": "=book|equipment",
+        "external_key": "text",
+        "borrower_user_id": "text",
+        "borrower_display_name": "text?",
+        "borrowed_at": "iso",
+        "due_at": "text?",
+        "returned_at": "iso?",
+        "returned_by_user_id": "text?",
+        "note": "text?"
+      }
+    },
+    "errors": [
+      "unauthorized",
+      "invalid_token",
+      "bad_json",
+      "bad_source",
+      "bad_external_key",
+      "bad_due_at",
+      "bad_note",
+      "book_not_found",
+      "equipment_not_registered",
+      "already_borrowed",
+      "request_ended",
+      "payload_too_large"
+    ],
+    "note": "返した事にできるのは管理者だけなので、借りる前に確かめる。"
+  },
+  "loans.return": {
+    "level": "human",
+    "about": "1 件を返却済みにする。管理者だけ",
+    "route": "POST /api/loans/{id}/return",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "input": { "id": "integer" },
+    "output": {
+      "loan": {
+        "id": "integer",
+        "source": "=book|equipment",
+        "external_key": "text",
+        "borrower_user_id": "text",
+        "borrower_display_name": "text?",
+        "borrowed_at": "iso",
+        "due_at": "text?",
+        "returned_at": "iso?",
+        "returned_by_user_id": "text?",
+        "note": "text?"
+      }
+    },
+    "errors": ["unauthorized", "invalid_token", "admin_required", "bad_id", "not_open_or_missing"]
+  }
+}

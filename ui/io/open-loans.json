@@ -1,0 +1,61 @@
+{
+ "format": "bibliotheca-ui-io/1",
+ "scene": "open-loans",
+ "title": "貸出中の一覧",
+ "about": "だれが何を借りているかです。",
+ "address": "#open-loans",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"open-loan-list","why":"借りたい物を、いまだれが持っているかを見ます。"}],
+ "parts": ["open-loan-list"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "サインインしている人",
+   "route": "GET /api/me",
+   "input": {},
+   "output": {"isAdmin":{"type":"boolean","text":"真偽","required":true}},
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["open-loan-list"]
+  },
+  {
+   "op": "loans.open",
+   "level": "read",
+   "about": "まだ返していない物の全部",
+   "route": "GET /api/loans/open",
+   "input": {},
+   "output": {
+    "items[].borrowed_at": {"type":"string","text":"ISO 8601 の時刻","required":true},
+    "items[].borrower_display_name": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "items[].borrower_user_id": {"type":"string","text":"文字","required":true},
+    "items[].due_at": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "items[].external_key": {"type":"string","text":"文字","required":true},
+    "items[].id": {"type":"integer","text":"整数","required":true},
+    "items[].label": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "items[].note": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "items[].returned_at": {"type":["string","null"],"text":"ISO 8601 の時刻 (空あり)","required":true},
+    "items[].source": {"type":"string","enum":["book","equipment"],"text":"`book` `equipment`","required":true}
+   },
+   "empty": ["借りられている物はありません。"],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["open-loan-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "loans.return",
+   "level": "human",
+   "about": "1 件を返却済みにする。管理者だけ",
+   "route": "POST /api/loans/{id}/return",
+   "input": {"id":{"type":"integer","required":true,"from":["{id}"]}},
+   "confirm": true,
+   "output": {},
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。","admin_required":"管理者だけができます。","bad_id":"この貸し出しは見つかりません。","not_open_or_missing":"もう返却済みか、見つかりません。"},
+   "parts": ["open-loan-list"]
+  }
+ ],
+ "links": []
+}

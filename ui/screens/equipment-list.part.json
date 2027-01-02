@@ -1,0 +1,28 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "equipment-list",
+  "title": "登録してある機材",
+  "reads": { "me": { "op": "me.get" }, "all": { "op": "equipment.list" } },
+  "body": [
+    { "type": "text", "value": "ここは管理者だけが使えます。", "tone": "warn", "when": { "path": "$reads.me.isAdmin", "is": false } },
+    {
+      "type": "section",
+      "title": "登録してある機材",
+      "body": [
+        { "type": "text", "value": "機材は、執行役員の指示からの取り込みで足します。この画面からは足せません。", "tone": "soft" },
+        { "type": "link", "label": "全部の QR の札を印刷する", "screen": "/labels", "when": { "path": "$reads.all.items", "empty": false } },
+        {
+          "type": "list",
+          "from": "$reads.all.items",
+          "key": "qr_code",
+          "title": "{name}",
+          "limit": 1000,
+          "empty": "登録した機材はありません。",
+          "lines": [{ "value": "{spec}", "when": { "path": "spec", "empty": false } }, { "value": "QR の文字 {qr_code}", "tone": "soft" }]
+        }
+      ],
+      "when": { "path": "$reads.me.isAdmin", "is": true }
+    }
+  ]
+}

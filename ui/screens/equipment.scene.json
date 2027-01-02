@@ -1,0 +1,9 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "equipment",
+  "title": "機材",
+  "about": "管理者だけが使います。",
+  "needs": [{ "part": "equipment-list", "why": "どの機材に、どの QR の札を貼るかを見ます。" }],
+  "body": [{ "type": "part", "part": "equipment-list" }]
+}

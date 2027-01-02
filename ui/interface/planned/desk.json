@@ -1,0 +1,39 @@
+{
+  "returns.confirm": {
+    "level": "human",
+    "about": "読んだ QR の人の、選んだ物を返却済みにする。管理者だけ",
+    "route": "POST /api/returns/confirm",
+    "why": "口はあるが (`native/src/ledger/loan_handlers.cpp` の confirm_return)、番号を数の並びでだけ受け、文字の番号は黙って捨てる。宣言の「いくつも選ぶ」欄は文字を送るので、文字の番号も受けるようにする。",
+    "input": { "token": "text", "loanIds": ["text"] },
+    "output": {
+      "returned": [
+        {
+          "id": "integer",
+          "source": "=book|equipment",
+          "external_key": "text",
+          "borrower_user_id": "text",
+          "borrower_display_name": "text?",
+          "borrowed_at": "iso",
+          "due_at": "text?",
+          "returned_at": "iso?",
+          "returned_by_user_id": "text?",
+          "note": "text?",
+          "label": "text?"
+        }
+      ],
+      "skipped": ["text"],
+      "tokenConsumed": "flag"
+    },
+    "errors": ["unauthorized", "invalid_token", "admin_required", "bad_json", "no_loans_selected", "token_invalid_or_expired", "no_loans_returned"],
+    "note": "選んだ物が全部返せた時だけ、QR を使い切る。1 件ずつ送ると、1 件目で QR が切れる。"
+  },
+  "books.cache-lines": {
+    "level": "write",
+    "about": "本の番号をまとめて調べて、中身を控えておく。管理者だけ",
+    "route": "POST /api/items/books/bulk",
+    "why": "口はあるが (`native/src/ledger/item_handlers.cpp` の warm_books)、番号の並びでだけ受ける。行で分けるのは画面がしている (`web/admin.js` の warmBooks)。1 つの文を受けて、サービスの側で分ける。",
+    "input": { "lines": "text" },
+    "output": { "ok": "integer", "total": "integer", "results": [{ "isbn": "text", "ok": "flag", "title?": "text" }] },
+    "errors": ["unauthorized", "invalid_token", "admin_required", "isbns_required", "request_ended", "payload_too_large"]
+  }
+}

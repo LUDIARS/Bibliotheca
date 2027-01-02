@@ -1,0 +1,36 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "books-cache",
+  "title": "本の番号をまとめて調べておく所",
+  "reads": { "me": { "op": "me.get" } },
+  "body": [
+    { "type": "text", "value": "ここは管理者だけが使えます。", "tone": "warn", "when": { "path": "$reads.me.isAdmin", "is": false } },
+    {
+      "type": "form",
+      "when": { "path": "$reads.me.isAdmin", "is": true },
+      "title": "本の中身を先に調べておく",
+      "fields": [{ "name": "lines", "label": "ISBN", "input": "textarea", "required": true, "hint": "1 行に 1 つ書きます。先に調べておくと、借りる時の読み取りが速くなります。" }],
+      "submit": {
+        "label": "調べておく",
+        "op": "books.cache-lines",
+        "look": "main",
+        "done": "{$result.total} 件のうち {$result.ok} 件を控えました。",
+        "show": [
+          {
+            "type": "list",
+            "from": "$result.results",
+            "key": "isbn",
+            "title": "{isbn}",
+            "limit": 1000,
+            "badges": [
+              { "value": "控えました", "tone": "good", "when": { "path": "ok", "is": true } },
+              { "value": "見つかりません", "tone": "bad", "when": { "path": "ok", "is": false } }
+            ],
+            "lines": [{ "value": "{title}", "when": { "path": "title", "empty": false } }]
+          }
+        ]
+      }
+    }
+  ]
+}
