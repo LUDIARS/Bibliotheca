@@ -1,0 +1,42 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "item-borrow",
+  "title": "中身を確かめて借りる所",
+  "props": { "source": { "type": "text" }, "key": { "type": "text" } },
+  "emits": { "done": [] },
+  "reads": { "found": { "op": "items.lookup", "input": { "source": "{$props.source}", "key": "{$props.key}" } } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.found.meta.title??$reads.found.meta.name}",
+      "body": [
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "書いた人", "value": "{$reads.found.meta.author}", "when": { "path": "$reads.found.meta.author", "empty": false } },
+            { "label": "出版社", "value": "{$reads.found.meta.publisher}", "when": { "path": "$reads.found.meta.publisher", "empty": false } },
+            { "label": "ISBN", "value": "{$reads.found.meta.isbn}", "when": { "path": "$reads.found.meta.isbn", "empty": false } },
+            { "label": "詳しい事", "value": "{$reads.found.meta.spec}", "when": { "path": "$reads.found.meta.spec", "empty": false } },
+            { "label": "QR の文字", "value": "{$reads.found.meta.qrCode}", "when": { "path": "$reads.found.meta.qrCode", "empty": false } }
+          ]
+        },
+        {
+          "type": "form",
+          "title": "これを借りる",
+          "fields": [{ "name": "due_at", "label": "返す予定の日", "input": "date" }, { "name": "note", "label": "メモ", "input": "text", "hint": "例: 第 3 章まで読む予定" }],
+          "submit": {
+            "label": "借りる",
+            "op": "loans.create",
+            "look": "main",
+            "input": { "source": "{$props.source}", "external_key": "{$props.key}" },
+            "confirm": "「{$reads.found.meta.title??$reads.found.meta.name}」を借ります。返す時は、管理者に返却用の QR を見せます。",
+            "done": "借りました。",
+            "emit": { "event": "done" }
+          }
+        }
+      ],
+      "when": { "path": "$reads.found.source", "empty": false }
+    }
+  ]
+}

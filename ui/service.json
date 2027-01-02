@@ -1,0 +1,1 @@
+{ "service": "bibliotheca", "code": "Bb", "name": "Bibliotheca", "backend": "C++", "contract": "bb-front/1" }

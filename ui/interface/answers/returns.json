@@ -1,0 +1,39 @@
+{
+  "returns.issue": {
+    "level": "write",
+    "about": "返す時に見せる QR の番号を出す。60 秒で切れる",
+    "route": "POST /api/returns/token",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "output": { "token": "text", "expiresAt": "iso", "ttlSeconds": "integer" },
+    "errors": ["unauthorized", "invalid_token"],
+    "note": "番号は QR にして見せるだけで、文字では出さない。"
+  },
+  "returns.lookup": {
+    "level": "read",
+    "about": "読んだ QR の人と、その人がまだ返していない物。管理者だけ",
+    "route": "POST /api/returns/lookup",
+    "at": "native/src/ledger/ledger_api.cpp",
+    "input": { "token": "text" },
+    "output": {
+      "borrower": { "userId": "text", "displayName": "text?" },
+      "tokenExpiresAt": "iso",
+      "openLoans": [
+        {
+          "id": "integer",
+          "source": "=book|equipment",
+          "external_key": "text",
+          "borrower_user_id": "text",
+          "borrower_display_name": "text?",
+          "borrowed_at": "iso",
+          "due_at": "text?",
+          "returned_at": "iso?",
+          "returned_by_user_id": "text?",
+          "note": "text?",
+          "label": "text?"
+        }
+      ]
+    },
+    "errors": ["unauthorized", "invalid_token", "admin_required", "bad_json", "token_invalid_or_expired"],
+    "note": "道は POST だが、読むだけで何も変えない。"
+  }
+}

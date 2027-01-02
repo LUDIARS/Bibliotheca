@@ -1,0 +1,11 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "me-line",
+  "title": "だれとしてサインインしているか",
+  "reads": { "me": { "op": "me.get" } },
+  "body": [
+    { "type": "text", "value": "{$reads.me.displayName??$reads.me.userId} さんとして使っています。", "tone": "soft", "when": { "path": "$reads.me.userId", "empty": false } },
+    { "type": "text", "value": "管理者です。", "tone": "soft", "when": { "path": "$reads.me.isAdmin", "is": true } }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+ "format": "bibliotheca-ui-io/1",
+ "scene": "equipment",
+ "title": "機材",
+ "about": "管理者だけが使います。",
+ "address": "#equipment",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"equipment-list","why":"どの機材に、どの QR の札を貼るかを見ます。"}],
+ "parts": ["equipment-list"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "サインインしている人",
+   "route": "GET /api/me",
+   "input": {},
+   "output": {"isAdmin":{"type":"boolean","text":"真偽","required":true}},
+   "empty": [],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["equipment-list"]
+  },
+  {
+   "op": "equipment.list",
+   "level": "read",
+   "about": "登録してある機材。新しい物から",
+   "route": "GET /api/items/equipment",
+   "input": {},
+   "output": {
+    "items": {"type":"array","text":"並び","required":true},
+    "items[].name": {"type":"string","text":"文字","required":true},
+    "items[].qr_code": {"type":"string","text":"文字","required":true},
+    "items[].spec": {"type":["string","null"],"text":"文字 (空あり)","required":true}
+   },
+   "empty": ["登録した機材はありません。"],
+   "errors": {"unauthorized":"サインインしてください。","invalid_token":"サインインが切れました。もう一度サインインしてください。"},
+   "parts": ["equipment-list"]
+  }
+ ],
+ "acts": [],
+ "links": ["/labels"]
+}

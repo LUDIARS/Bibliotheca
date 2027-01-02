@@ -1,0 +1,39 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "open-loan-list",
+  "title": "みんなが借りている物",
+  "reads": { "me": { "op": "me.get" }, "open": { "op": "loans.open" } },
+  "words": { "kind": { "book": "本", "equipment": "機材" } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.open.items",
+      "key": "id",
+      "title": "{label|or:名前が分かりません}",
+      "limit": 1000,
+      "empty": "借りられている物はありません。",
+      "badges": [{ "value": "{source|words:kind}" }],
+      "lines": [
+        { "value": "{external_key}", "tone": "soft" },
+        "{borrower_display_name??borrower_user_id} さんが {borrowed_at|datetime} に借りました",
+        { "value": "返す予定 {due_at}", "when": { "path": "due_at", "empty": false } },
+        { "value": "{returned_at|datetime} に返しました", "tone": "good", "when": { "path": "returned_at", "empty": false } },
+        { "value": "メモ: {note}", "when": { "path": "note", "empty": false } }
+      ],
+      "body": [
+        {
+          "type": "action",
+          "label": "返却済みにする",
+          "op": "loans.return",
+          "input": { "id": "{id}" },
+          "look": "danger",
+          "when": { "path": "$reads.me.isAdmin", "is": true },
+          "screen": "/",
+          "confirm": "「{label??external_key}」を返却済みにします。借りているのは {borrower_display_name??borrower_user_id} さんです。元には戻せません。",
+          "done": "返却済みにしました。"
+        }
+      ]
+    }
+  ]
+}

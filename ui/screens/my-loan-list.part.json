@@ -1,0 +1,27 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "my-loan-list",
+  "title": "自分が借りている物",
+  "reads": { "mine": { "op": "loans.mine", "input": { "all": "{$state.all}" } } },
+  "state": { "all": "" },
+  "words": { "kind": { "book": "本", "equipment": "機材" } },
+  "body": [
+    { "type": "filter", "state": "all", "label": "見る物", "as": "buttons", "all": "いま借りている物", "options": [{ "value": "1", "label": "返した物も" }] },
+    {
+      "type": "list",
+      "from": "$reads.mine.items",
+      "key": "id",
+      "title": "{label|or:名前が分かりません}",
+      "empty": "借りている物はありません。",
+      "badges": [{ "value": "{source|words:kind}" }],
+      "lines": [
+        { "value": "{external_key}", "tone": "soft" },
+        "{borrowed_at|datetime} に借りました",
+        { "value": "返す予定 {due_at}", "when": { "path": "due_at", "empty": false } },
+        { "value": "{returned_at|datetime} に返しました", "tone": "good", "when": { "path": "returned_at", "empty": false } },
+        { "value": "メモ: {note}", "when": { "path": "note", "empty": false } }
+      ]
+    }
+  ]
+}

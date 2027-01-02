@@ -1,0 +1,25 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "borrow",
+  "title": "借りる",
+  "about": "本か機材を読み取り、中身を確かめてから借ります。",
+  "needs": [{ "part": "item-pick", "why": "借りる物の番号を、カメラか手で入れます。" }, { "part": "item-borrow", "why": "違う物を借りないように、中身を確かめてから借ります。" }],
+  "state": { "source": "book", "key": "" },
+  "body": [
+    { "type": "part", "part": "me-line" },
+    {
+      "type": "part",
+      "part": "item-pick",
+      "with": { "source": "{$state.source}", "key": "{$state.key}" },
+      "on": { "pick": { "go": "borrow", "with": { "source": "{$event.source}", "key": "{$event.key}" } } }
+    },
+    {
+      "type": "part",
+      "part": "item-borrow",
+      "with": { "source": "{$state.source}", "key": "{$state.key}" },
+      "on": { "done": { "go": "my-loans" } },
+      "when": { "path": "$state.key", "empty": false }
+    }
+  ]
+}

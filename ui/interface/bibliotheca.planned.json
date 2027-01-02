@@ -1,0 +1,14 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "bibliotheca",
+ "contract": "bb-front/1",
+ "operations": {
+  "books.cache-lines": {"level":"write","about":"本の番号をまとめて調べて、中身を控えておく。管理者だけ","input":{"type":"object","additionalProperties":false,"properties":{"lines":{"type":"string"}},"required":["lines"]}},
+  "returns.confirm": {
+   "level": "human",
+   "about": "読んだ QR の人の、選んだ物を返却済みにする。管理者だけ",
+   "input": {"type":"object","additionalProperties":false,"properties":{"token":{"type":"string"},"loanIds":{"type":"array","items":{"type":"string"}}},"required":["token","loanIds"]}
+  }
+ }
+}

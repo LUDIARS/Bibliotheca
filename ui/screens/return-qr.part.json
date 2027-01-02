@@ -1,0 +1,23 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "return-qr",
+  "title": "返す時に見せる QR",
+  "body": [
+    {
+      "type": "section",
+      "title": "返す時に見せる QR",
+      "body": [
+        { "type": "text", "value": "管理者にこの QR を見せると、返却の手続きができます。60 秒で切れるので、見せる直前に出してください。", "tone": "soft" },
+        {
+          "type": "action",
+          "label": "QR を出す",
+          "op": "returns.issue",
+          "look": "main",
+          "done": "QR を出しました。切れたら、もう一度押してください。",
+          "show": [{ "type": "custom", "draw": "return-qr", "with": { "text": "{$result.token}", "expiresAt": "{$result.expiresAt}" } }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "screens": [
+    { "title": "借りる", "route": "/ (タブ「借りる」)", "file": "web/borrow.js", "scenes": ["borrow"], "note": "枠の HTML は `native/src/screens/page.cpp`。借りた後は「自分の貸出」へ移る。" },
+    { "title": "自分の貸出", "route": "/ (タブ「自分の貸出」)", "file": "web/mine.js", "scenes": ["my-loans"], "note": "返却用の QR は、今は開いている間ずっと出し直している。宣言では、見せる直前に押して出す形にした。" },
+    { "title": "貸出中一覧", "route": "/ (タブ「貸出中一覧」)", "file": "native/src/screens/loan_screen.cpp", "scenes": ["open-loans"], "note": "返却済みにするボタンは、今と同じに管理者にだけ出る。" },
+    {
+      "title": "管理",
+      "route": "/ (タブ「管理」、管理者だけ)",
+      "file": "web/admin.js",
+      "scenes": ["returns", "equipment", "book-cache"],
+      "note": "1 枚に並んでいた 3 つの仕事を分けた。札の印刷は「全部」だけを残した。選んだ物だけの印刷は、印刷のページの側で選べるようにする。"
+    },
+    {
+      "title": "宣言で描いた試しの画面 (β)",
+      "route": "/declarative.html",
+      "file": "native/src/screens/panel_screen.cpp",
+      "scenes": ["borrow", "my-loans", "open-loans"],
+      "note": "Corpus の版 1 の書き方 (`native/src/app/corpus_manifest.cpp`) を C++ が読んで描いている。中身は 3 つのシーンと重なる。メモの 200 文字までの決まりは、この画面にだけある。"
+    },
+    { "title": "QR の札の印刷", "route": "/labels", "file": "web/labels.js", "without": "印刷する紙面。HTML のままにする。" },
+    { "title": "サインイン", "route": "/ (サインインしていない時)", "file": "web/session.js", "without": "ログインの画面。Cernere のページへ送るリンクだけを出す。" },
+    {
+      "title": "Node 版の画面",
+      "route": "/ (Node 版)",
+      "file": "public/index.html",
+      "scenes": ["borrow", "my-loans", "open-loans", "returns", "equipment", "book-cache"],
+      "note": "C++ の画面と項目を 1 つずつ比べた。落ちているのは、機材を 1 件ずつ足す欄と、CSV でまとめて足す欄 (下見つき) だけ。どちらも口がいつも `executive_cc_import_required` で断るので、C++ 版で外した物で、ここでも作らない。"
+    },
+    {
+      "title": "Node 版の試しの画面 (β)",
+      "route": "/declarative.html (Node 版)",
+      "file": "public/declarative.html",
+      "scenes": ["borrow", "my-loans", "open-loans"],
+      "note": "Corpus の版 1 の書き方 (`server/corpus.ts`) を読む。C++ 版と中身は同じ。"
+    }
+  ]
+}

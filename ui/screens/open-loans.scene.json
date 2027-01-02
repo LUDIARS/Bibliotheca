@@ -1,0 +1,9 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "open-loans",
+  "title": "貸出中の一覧",
+  "about": "だれが何を借りているかです。",
+  "needs": [{ "part": "open-loan-list", "why": "借りたい物を、いまだれが持っているかを見ます。" }],
+  "body": [{ "type": "part", "part": "open-loan-list" }]
+}

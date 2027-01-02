@@ -1,0 +1,28 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "return-desk",
+  "title": "借りた人の QR を読む所",
+  "own": true,
+  "reads": { "me": { "op": "me.get" } },
+  "state": { "token": "" },
+  "body": [
+    { "type": "text", "value": "ここは管理者だけが使えます。", "tone": "warn", "when": { "path": "$reads.me.isAdmin", "is": false } },
+    {
+      "type": "section",
+      "title": "QR を読む",
+      "body": [
+        { "type": "text", "value": "借りた人が「自分の貸出」で出した QR を、カメラに写してください。", "tone": "soft" },
+        { "type": "custom", "draw": "code-scanner", "with": { "kind": "return", "into": "token" } }
+      ],
+      "when": [{ "path": "$reads.me.isAdmin", "is": true }, { "path": "$state.token", "empty": true }]
+    },
+    {
+      "type": "part",
+      "part": "return-choices",
+      "with": { "token": "{$state.token}" },
+      "on": { "close": { "set": { "token": "" } } },
+      "when": [{ "path": "$reads.me.isAdmin", "is": true }, { "path": "$state.token", "empty": false }]
+    }
+  ]
+}

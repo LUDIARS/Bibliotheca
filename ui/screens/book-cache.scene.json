@@ -1,0 +1,9 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "book-cache",
+  "title": "本の下調べ",
+  "about": "管理者だけが使います。",
+  "needs": [{ "part": "books-cache", "why": "貸し出しの日の前に、本の中身を控えておきます。" }],
+  "body": [{ "type": "part", "part": "books-cache" }]
+}

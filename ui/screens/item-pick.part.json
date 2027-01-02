@@ -1,0 +1,26 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "item-pick",
+  "title": "借りる物を決める所",
+  "props": { "source": { "type": "text", "default": "book" }, "key": { "type": "text", "default": "" } },
+  "state": { "source": "{$props.source}", "key": "{$props.key}" },
+  "emits": { "pick": ["source", "key"] },
+  "body": [
+    {
+      "type": "filter",
+      "state": "source",
+      "label": "種類",
+      "as": "buttons",
+      "options": [{ "value": "book", "label": "本 (ISBN)" }, { "value": "equipment", "label": "機材 (QR)" }]
+    },
+    { "type": "custom", "draw": "code-scanner", "with": { "kind": "{$state.source}", "into": "key" } },
+    { "type": "filter", "state": "key", "label": "カメラが使えない時は、番号を入れる (ISBN か、機材の QR の文字)", "as": "text" },
+    {
+      "type": "link",
+      "label": "中身を確かめる",
+      "emit": { "event": "pick", "with": { "source": "{$state.source}", "key": "{$state.key}" } },
+      "when": { "path": "$state.key", "empty": false }
+    }
+  ]
+}
